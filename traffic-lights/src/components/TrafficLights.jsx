@@ -11,17 +11,7 @@ function TrafficLights({
   onSelect,
 }) {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: orientation === "horizontal" ? "row" : "column",
-        backgroundColor: "#333",
-        padding: 10,
-        borderRadius: 10,
-        width: "fit-content",
-        margin: "0 auto 20px",
-      }}
-    >
+    <div role="group" aria-label="Вибір сигналу" className={`mx-auto grid w-full gap-1 rounded-2xl bg-slate-900 p-2 ${orientation === "horizontal" ? "max-w-xs grid-cols-3" : "max-w-28 grid-cols-1"}`}>
       {COLORS.map((color) => (
         <Light
           key={color}

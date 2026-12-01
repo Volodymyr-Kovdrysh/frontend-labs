@@ -1,24 +1,16 @@
-
 import { Link } from "react-router";
 
-function HomePage() {
+export default function HomePage() {
   return (
-    <section>
-      <h1>Світлофор</h1>
-      <p>Лабораторна робота №4</p>
-      <p>React Router та Context API</p>
-
-      <div style={{ marginTop: 25 }}>
-        <p>
-          <Link to="/traffic-light">Відкрити світлофор</Link>
-        </p>
-
-        <p style={{ marginTop: 10 }}>
-          <Link to="/stats">Переглянути статистику</Link>
-        </p>
+    <section className="card border border-base-300 bg-base-100">
+      <div className="card-body gap-5 p-5 sm:p-10">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Світлофор</h1>
+        <p>Керуйте сигналами вручну або запустіть автоматичний цикл.</p>
+        <div className="card-actions gap-2">
+          <Link className="btn btn-primary" to="/traffic-light">Відкрити світлофор</Link>
+          <Link className="btn btn-outline" to="/stats">Переглянути статистику</Link>
+        </div>
       </div>
     </section>
   );
 }
-
-export default HomePage;

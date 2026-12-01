@@ -12,8 +12,8 @@ function StatsPage() {
   } = useTrafficLights();
 
   return (
-    <section>
-      <h1>Статистика</h1>
+    <section className="space-y-5">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Статистика</h1>
 
       <StatsBar
         clicks={clicks}

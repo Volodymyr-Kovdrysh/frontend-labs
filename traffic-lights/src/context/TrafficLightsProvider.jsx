@@ -49,7 +49,7 @@ function TrafficLightsProvider({ children }) {
       setServerTrafficLights(trafficLights);
       // For yellow, indexOf chooses the first yellow phase deterministically.
       setPhaseIndex(CYCLE.indexOf(mainTrafficLight.currentSignal));
-      setSaveStatus("idle");
+      setSaveStatus((status) => (status === "loading" ? status : "idle"));
       setSaveError("");
       setLoadStatus("success");
       return mainTrafficLight;
@@ -70,7 +70,7 @@ function TrafficLightsProvider({ children }) {
     const timerId = setInterval(() => {
       setPhaseIndex((previous) => (previous + 1) % CYCLE.length);
       // Timer changes stay in browser memory; they never write to GAS.
-      setSaveStatus("idle");
+      setSaveStatus((status) => (status === "loading" ? status : "idle"));
       setSaveError("");
     }, INTERVAL_MS);
 
@@ -91,7 +91,7 @@ function TrafficLightsProvider({ children }) {
       ...previous,
       [color]: previous[color] + 1,
     }));
-    setSaveStatus("idle");
+    setSaveStatus((status) => (status === "loading" ? status : "idle"));
     setSaveError("");
   };
 

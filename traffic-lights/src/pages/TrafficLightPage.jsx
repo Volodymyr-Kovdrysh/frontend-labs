@@ -1,14 +1,10 @@
-import TrafficLights from "../components/TrafficLights";
+import AsyncStatus from "../components/AsyncStatus";
 import StatsBar from "../components/StatsBar";
+import TrafficLights from "../components/TrafficLights";
+import { signalLabels } from "../components/signalLabels";
 import { useTrafficLights } from "../context/TrafficLightsContext";
 
-const statusStyle = {
-  borderRadius: 8,
-  padding: "12px 16px",
-  margin: "12px 0",
-};
-
-function TrafficLightPage() {
+export default function TrafficLightPage() {
   const {
     currentSignal,
     clicks,
@@ -28,88 +24,81 @@ function TrafficLightPage() {
   } = useTrafficLights();
 
   const isReady = loadStatus === "success";
+  const isSaving = saveStatus === "loading";
 
   return (
-    <section>
-      <h1>Керування світлофором</h1>
+    <section className="space-y-5">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Керування світлофором</h1>
 
       {loadStatus === "loading" && (
-        <p role="status" style={{ ...statusStyle, background: "#e8f1ff" }}>
-          Завантажуємо збережений сигнал із сервера…
-        </p>
+        <AsyncStatus status="loading">Завантажуємо сигнал. Керування стане доступним після завантаження.</AsyncStatus>
+      )}
+      {loadStatus === "error" && (
+        <AsyncStatus status="error" onRetry={() => void reloadTrafficLights()}>
+          Не вдалося завантажити сигнал. Керування недоступне. {loadError}
+        </AsyncStatus>
+      )}
+      {isReady && (
+        <AsyncStatus status="success">
+          Сигнал завантажено. Щоб записати зміни на сервері, збережіть поточний сигнал.
+        </AsyncStatus>
       )}
 
-      {loadStatus === "error" && (
-        <div
-          role="alert"
-          style={{ ...statusStyle, background: "#fff0f0", color: "#8a1c1c" }}
-        >
-          <p>Не вдалося завантажити сигнал: {loadError}</p>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <section className="card min-w-0 border border-base-300 bg-base-100">
+          <div className="card-body items-center gap-4 p-4 text-center sm:p-6">
+            <h2 className="card-title">Сигнал світлофора</h2>
+            <p className="badge badge-neutral h-auto py-1" role="status">
+              Активний сигнал: {signalLabels[currentSignal]}
+            </p>
+            <TrafficLights
+              currentSignal={currentSignal}
+              orientation={orientation}
+              isAutomatic={isAutomatic}
+              controlsDisabled={!isReady}
+              onSelect={selectSignal}
+            />
+            {isAutomatic && (
+              <p className="text-sm">Зупиніть автоматичний режим, щоб вибрати сигнал вручну.</p>
+            )}
+          </div>
+        </section>
+
+        <StatsBar
+          clicks={clicks}
+          totalClicks={totalClicks}
+          currentSignal={currentSignal}
+          orientation={orientation}
+          isAutomatic={isAutomatic}
+          controlsDisabled={!isReady}
+          onToggleOrientation={toggleOrientation}
+          onStart={startAutomatic}
+          onStop={stopAutomatic}
+        />
+      </div>
+
+      <section className="card border border-base-300 bg-base-100">
+        <div className="card-body gap-4 p-4 sm:p-6">
+          <h2 className="card-title">Збереження на сервері</h2>
           <button
             type="button"
-            onClick={() => void reloadTrafficLights()}
-            style={{ marginTop: 8 }}
+            className="btn btn-primary w-fit max-w-full whitespace-normal"
+            onClick={() => void saveCurrentSignal()}
+            disabled={!isReady || isSaving}
           >
-            Повторити
+            {isSaving ? "Зберігаємо…" : "Зберегти поточний сигнал"}
           </button>
+          {isSaving && <AsyncStatus status="loading">Зберігаємо сигнал на сервері…</AsyncStatus>}
+          {saveStatus === "success" && (
+            <AsyncStatus status="success">Сервер підтвердив збереження сигналу.</AsyncStatus>
+          )}
+          {saveStatus === "error" && (
+            <AsyncStatus status="error" onRetry={() => void saveCurrentSignal()}>
+              Не вдалося підтвердити збереження. {saveError}
+            </AsyncStatus>
+          )}
         </div>
-      )}
-
-      {isReady && (
-        <p role="status" style={{ ...statusStyle, background: "#eef8ef" }}>
-          Завантажено сигнал із сервера. Поточні зміни зберігаються лише після
-          натискання кнопки нижче.
-        </p>
-      )}
-
-      <TrafficLights
-        currentSignal={currentSignal}
-        orientation={orientation}
-        isAutomatic={isAutomatic}
-        controlsDisabled={!isReady}
-        onSelect={selectSignal}
-      />
-
-      <StatsBar
-        clicks={clicks}
-        totalClicks={totalClicks}
-        currentSignal={currentSignal}
-        orientation={orientation}
-        isAutomatic={isAutomatic}
-        controlsDisabled={!isReady}
-        onToggleOrientation={toggleOrientation}
-        onStart={startAutomatic}
-        onStop={stopAutomatic}
-      />
-
-      <div style={{ marginTop: 24, textAlign: "left" }}>
-        <button
-          type="button"
-          onClick={() => void saveCurrentSignal()}
-          disabled={!isReady || saveStatus === "loading"}
-        >
-          {saveStatus === "loading"
-            ? "Зберігаємо…"
-            : "Зберегти поточний сигнал"}
-        </button>
-
-        {saveStatus === "success" && (
-          <p role="status" style={{ ...statusStyle, background: "#eef8ef" }}>
-            Сервер підтвердив збереження сигналу «{currentSignal}».
-          </p>
-        )}
-
-        {saveStatus === "error" && (
-          <p
-            role="alert"
-            style={{ ...statusStyle, background: "#fff0f0", color: "#8a1c1c" }}
-          >
-            Не вдалося підтвердити збереження: {saveError}
-          </p>
-        )}
-      </div>
+      </section>
     </section>
   );
 }
-
-export default TrafficLightPage;

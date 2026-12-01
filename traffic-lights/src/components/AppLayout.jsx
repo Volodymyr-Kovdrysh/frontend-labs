@@ -1,45 +1,36 @@
-
 import { NavLink, Outlet } from "react-router";
 
-function AppLayout() {
-  const linkStyle = ({ isActive }) => ({
-    padding: "10px 15px",
-    color: isActive ? "white" : "#555",
-    backgroundColor: isActive ? "#333" : "#eee",
-    borderRadius: 8,
-    textDecoration: "none",
-  });
+const links = [
+  { to: "/", label: "Головна" },
+  { to: "/traffic-light", label: "Світлофор" },
+  { to: "/stats", label: "Статистика" },
+];
 
+export default function AppLayout() {
   return (
-    <div>
-      <header style={{ padding: 20 }}>
-        <nav
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            flexWrap: "wrap",
-            gap: 10,
-          }}
-        >
-          <NavLink to="/" end style={linkStyle}>
-            Головна
-          </NavLink>
-
-          <NavLink to="/traffic-light" style={linkStyle}>
-            Світлофор
-          </NavLink>
-
-          <NavLink to="/stats" style={linkStyle}>
-            Статистика
-          </NavLink>
-        </nav>
+    <div className="min-h-dvh bg-base-200 text-base-content">
+      <header className="border-b border-base-300 bg-base-100">
+        <div className="navbar mx-auto max-w-6xl flex-wrap gap-x-8 gap-y-2 px-4 sm:px-8">
+          <NavLink to="/" className="py-2 text-lg font-bold">Світлофор</NavLink>
+          <nav aria-label="Основна навігація" className="flex flex-wrap gap-1">
+            {links.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end
+                className={({ isActive }) =>
+                  `btn btn-sm ${isActive ? "btn-primary" : "btn-ghost"}`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
       </header>
-
-      <main style={{ padding: 20 }}>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
         <Outlet />
       </main>
     </div>
   );
 }
-
-export default AppLayout;
